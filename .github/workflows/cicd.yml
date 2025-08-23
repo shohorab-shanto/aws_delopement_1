@@ -1,0 +1,49 @@
+name: CICD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+
+
+jobs:
+  Testing:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v2
+        with:
+          node-version: '22'
+
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Run Tests
+        run: npm run check
+
+
+  Deploy:
+    runs-on: m3_aws_label
+    # cd /home/ubuntu/basic_node3/aws_delopement_1
+    # cd /Users/shanto/Desktop/devops/m3/support-class/basic-server-setup/Module-3-deployment
+    # runs-on: shanto_local
+    needs: Testing
+    steps:
+      - name: Deploy with PM2
+        run: |
+          cd /home/ubuntu/basic_node3/aws_delopement_1
+          git stash
+          git fetch
+          git checkout main
+          git pull origin main
+          pm2 delete "Server" || true
+          pm2 start npm --name "Server" -- start
+          
+
+ 
+
+
+
